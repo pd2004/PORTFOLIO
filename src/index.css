@@ -1,0 +1,165 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --obsidian: #090A0B;
+    --graphite: #17191A;
+    --charcoal: #222526;
+    --bone: #E8E6DF;
+    --sage: #A6B6A0;
+    --steel: #8295A8;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--obsidian);
+    color: var(--bone);
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  @media (max-width: 1024px) {
+    body {
+      cursor: auto;
+    }
+  }
+
+  ::selection {
+    background: rgba(166, 182, 160, 0.25);
+    color: #fff;
+  }
+}
+
+@layer components {
+  .font-display {
+    font-family: 'Instrument Serif', 'Times New Roman', serif;
+    font-weight: 400;
+  }
+
+  .font-sans {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+  }
+
+  .font-mono {
+    font-family: 'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .grain-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9998;
+    opacity: 0.035;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .reveal-line {
+    overflow: hidden;
+  }
+
+  .reveal-line-inner {
+    display: block;
+    transform: translateY(110%);
+    transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .reveal-line.is-visible .reveal-line-inner {
+    transform: translateY(0);
+  }
+}
+
+@layer utilities {
+  .text-sage {
+    color: var(--sage);
+  }
+  .text-steel {
+    color: var(--steel);
+  }
+  .text-bone {
+    color: var(--bone);
+  }
+  .text-bone-dim {
+    color: rgba(232, 230, 223, 0.55);
+  }
+  .text-bone-faint {
+    color: rgba(232, 230, 223, 0.3);
+  }
+  .bg-obsidian {
+    background-color: var(--obsidian);
+  }
+  .bg-graphite {
+    background-color: var(--graphite);
+  }
+  .bg-charcoal {
+    background-color: var(--charcoal);
+  }
+  .border-bone-line {
+    border-color: rgba(232, 230, 223, 0.1);
+  }
+
+  .magnetic-wrap {
+    display: inline-block;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #090A0B;
+}
+::-webkit-scrollbar-thumb {
+  background: #222526;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2d3031;
+}
+
+/* Focus styles */
+a:focus-visible,
+button:focus-visible {
+  outline: 1px solid var(--sage);
+  outline-offset: 4px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal-line-inner {
+    transform: translateY(0) !important;
+  }
+}
