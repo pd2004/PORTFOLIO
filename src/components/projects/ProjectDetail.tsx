@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowLeft, Github, ExternalLink, ArrowUpRight } from 'lucide-react';
 import type { Project } from '@/data/projects';
+import { EmotionLiveDemo } from './EmotionLiveDemo';
 
 function ProjectVisual({ project }: { project: Project }) {
   if (project.visualTheme === 'vision') {
@@ -245,6 +246,8 @@ export function ProjectDetail({ project, onClose }: { project: Project; onClose:
         <div className="mb-16 md:mb-24">
           <ProjectVisual project={project} />
         </div>
+
+        {project.id === 'emotion-detection' && <EmotionLiveDemo />}
 
         {/* Content grid */}
         <div className="grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-16">
