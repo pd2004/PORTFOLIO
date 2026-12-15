@@ -1,44 +1,87 @@
+
 import { useEffect, useRef, useState } from 'react';
 
 export function CustomCursor() {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
+
   const [hovering, setHovering] = useState(false);
   const [hidden, setHidden] = useState(true);
 
   useEffect(() => {
-    if (window.matchMedia('(max-width: 1024px)').matches) return;
-    setHidden(false);
+    // Enable custom cursor only on desktop devices
+    const mediaQuery = window.matchMedia(
+      '(min-width: 1025px) and (hover: hover) and (pointer: fine)'
+    );
 
-    let mouseX = 0, mouseY = 0;
-    let ringX = 0, ringY = 0;
+    if (!mediaQuery.matches) return;
+
+    const previousCursor = document.body.style.cursor;
+    document.body.style.cursor = 'none';
+
+    let mouseX = 0;
+    let mouseY = 0;
+    let ringX = 0;
+    let ringY = 0;
     let raf = 0;
 
-    const onMove = (e: MouseEvent) => {
+    const onMove = (e: PointerEvent) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
+
+      setHidden(false);
+
       if (dotRef.current) {
-        dotRef.current.style.transform = `translate(${mouseX}px, ${mouseY}px)`;
+        dotRef.current.style.left = `${mouseX}px`;
+        dotRef.current.style.top = `${mouseY}px`;
       }
-      const target = e.target as HTMLElement;
-      const interactive = target.closest('a, button, [data-cursor="hover"], input, textarea');
+
+      const target = e.target;
+
+      const interactive =
+        target instanceof Element &&
+        target.closest(
+          'a, button, [data-cursor="hover"], input, textarea, select, [role="button"]'
+        );
+
       setHovering(!!interactive);
     };
 
-    const render = () => {
-      ringX += (mouseX - ringX) * 0.15;
-      ringY += (mouseY - ringY) * 0.15;
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate(${ringX}px, ${ringY}px)`;
-      }
-      raf = requestAnimationFrame(render);
+    const onLeave = () => {
+      setHidden(true);
     };
 
-    window.addEventListener('mousemove', onMove);
-    raf = requestAnimationFrame(render);
+    const onEnter = () => {
+      setHidden(false);
+    };
+
+    const animate = () => {
+      // Smooth cursor-following animation
+      ringX += (mouseX - ringX) * 0.22;
+      ringY += (mouseY - ringY) * 0.22;
+
+      if (ringRef.current) {
+        ringRef.current.style.left = `${ringX}px`;
+        ringRef.current.style.top = `${ringY}px`;
+      }
+
+      raf = requestAnimationFrame(animate);
+    };
+
+    window.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerleave', onLeave);
+    document.addEventListener('pointerenter', onEnter);
+
+    raf = requestAnimationFrame(animate);
+
     return () => {
-      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerleave', onLeave);
+      document.removeEventListener('pointerenter', onEnter);
+
       cancelAnimationFrame(raf);
+
+      document.body.style.cursor = previousCursor;
     };
   }, []);
 
@@ -46,20 +89,35 @@ export function CustomCursor() {
 
   return (
     <>
+      {/* Centre dot */}
       <div
         ref={dotRef}
-        className="pointer-events-none fixed left-0 top-0 z-[9999] -ml-1 -mt-1 h-2 w-2 rounded-full bg-sage transition-opacity duration-300"
-        style={{ opacity: hovering ? 0 : 1 }}
+        className="pointer-events-none fixed z-[99999] -translate-x-1/2 -translate-y-1/2 rounded-full"
+        style={{
+          width: hovering ? '6px' : '9px',
+          height: hovering ? '6px' : '9px',
+          backgroundColor: '#D9F2C7',
+          boxShadow: '0 0 10px rgba(185, 213, 181, 0.9)',
+          transition: 'width 0.2s ease, height 0.2s ease',
+        }}
       />
+
+      {/* Outer cursor ring */}
       <div
         ref={ringRef}
-        className="pointer-events-none fixed left-0 top-0 z-[9999] -ml-4 -mt-4 h-8 w-8 rounded-full border border-sage/40 transition-[width,height,opacity,border-color] duration-300"
+        className="pointer-events-none fixed z-[99998] -translate-x-1/2 -translate-y-1/2 rounded-full"
         style={{
-          width: hovering ? '56px' : '32px',
-          height: hovering ? '56px' : '32px',
-          marginLeft: hovering ? '-28px' : '-16px',
-          marginTop: hovering ? '-28px' : '-16px',
-          borderColor: hovering ? 'rgba(166,182,160,0.6)' : 'rgba(166,182,160,0.25)',
+          width: hovering ? '58px' : '38px',
+          height: hovering ? '58px' : '38px',
+          border: hovering
+            ? '2px solid #D9F2C7'
+            : '2px solid rgba(185, 213, 181, 0.95)',
+          backgroundColor: hovering
+            ? 'rgba(185, 213, 181, 0.12)'
+            : 'rgba(185, 213, 181, 0.04)',
+          boxShadow: '0 0 12px rgba(185, 213, 181, 0.18)',
+          transition:
+            'width 0.25s ease, height 0.25s ease, border-color 0.25s ease, background-color 0.25s ease',
         }}
       />
     </>
